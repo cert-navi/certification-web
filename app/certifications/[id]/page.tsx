@@ -1,0 +1,146 @@
+import { notFound } from "next/navigation";
+import { CertificationCard } from "@/components/domain/certification-card";
+import { ScheduleTimeline } from "@/components/domain/schedule-timeline";
+import { SourceBadgeGroup } from "@/components/domain/source-badge-group";
+import { PageSection } from "@/components/layout/page-section";
+import { Badge } from "@/components/ui/badge";
+import { SurfaceCard } from "@/components/ui/surface-card";
+import { certifications, certificationDetails } from "@/fixtures/certifications";
+import { formatCurrency } from "@/lib/utils/format";
+
+export default async function CertificationDetailPage({
+  params
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const resolvedParams = await params;
+  const detail = certificationDetails[resolvedParams.id];
+
+  if (!detail) {
+    notFound();
+  }
+
+  const similar = certifications.filter((certification) => certification.id !== detail.id).slice(0, 2);
+
+  return (
+    <div className="space-y-6">
+      <SurfaceCard className="overflow-hidden p-6 md:p-7" variant="hero">
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_320px]">
+          <div className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="accent">{detail.qualificationTypeLabel}</Badge>
+              {detail.field ? <Badge variant="neutral">{detail.field}</Badge> : null}
+              <Badge variant="official">공식 링크 우선</Badge>
+            </div>
+            <div>
+              <h1 className="text-3xl font-semibold tracking-[-0.04em] text-[var(--color-ink)] md:text-4xl">{detail.name}</h1>
+              <p className="mt-3 text-sm leading-7 text-[var(--color-slate-700)]">{detail.description}</p>
+            </div>
+            <SourceBadgeGroup badges={detail.sourceBadges} lastSyncedAt={detail.lastSyncedAt} />
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="rounded-[22px] bg-white/80 px-4 py-4 ring-1 ring-[var(--color-line)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-slate-500)]">시행기관</p>
+                <p className="mt-2 text-sm font-semibold text-[var(--color-ink)]">{detail.issuer}</p>
+              </div>
+              <div className="rounded-[22px] bg-white/80 px-4 py-4 ring-1 ring-[var(--color-line)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-slate-500)]">난이도</p>
+                <p className="mt-2 text-sm font-semibold text-[var(--color-ink)]">{detail.difficultyLabel}</p>
+              </div>
+              <div className="rounded-[22px] bg-white/80 px-4 py-4 ring-1 ring-[var(--color-line)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-slate-500)]">다음 일정</p>
+                <p className="mt-2 text-sm font-semibold text-[var(--color-ink)]">{detail.nextSchedule?.roundLabel ?? "기관 확인 필요"}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid content-start gap-3 rounded-[28px] border border-[var(--color-line)] bg-white/95 p-5 text-sm text-[var(--color-slate-700)] shadow-[var(--shadow-soft)]">
+            <p className="text-sm font-semibold text-[var(--color-ink)]">공식 이동</p>
+            <p className="text-sm leading-6 text-[var(--color-slate-600)]">
+              서비스 내 접수는 지원하지 않고, 항상 기관 공식 페이지로 이동하는 흐름을 유지합니다.
+            </p>
+            <a
+              href={detail.officialApplyUrl ?? "#"}
+              className="inline-flex h-12 items-center justify-center rounded-2xl bg-[var(--color-accent)] px-4 text-center font-semibold text-white shadow-[0_14px_30px_rgba(13,92,182,0.22)] transition hover:bg-[var(--color-accent-strong)]"
+            >
+              공식 접수처 이동
+            </a>
+            <a
+              href={detail.officialDetailUrl ?? "#"}
+              className="inline-flex h-12 items-center justify-center rounded-2xl border border-[var(--color-line-strong)] bg-white px-4 text-center font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-surface-2)]"
+            >
+              공식 상세 정보 보기
+            </a>
+            <div className="rounded-[22px] bg-[var(--color-surface)] px-4 py-4">
+              <p className="text-xs font-semibold text-[var(--color-slate-500)]">추천 준비 포인트</p>
+              <ul className="mt-3 space-y-2 text-sm text-[var(--color-slate-700)]">
+                {detail.recommendationHints.map((hint) => (
+                  <li key={hint}>• {hint}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </SurfaceCard>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)]">
+        <div className="space-y-6">
+          <PageSection
+            eyebrow="Schedule"
+            title="일정 타임라인"
+            description="일정 데이터 근처에 최신화 정보와 공식 출처 문맥을 함께 두는 구성을 반영했습니다."
+          >
+            <ScheduleTimeline schedules={detail.schedules} />
+          </PageSection>
+
+          <PageSection
+            eyebrow="Detail"
+            title="응시 정보"
+            description="요건, 과목, 합격 기준, 수수료를 운영 기준 페이지처럼 묶어 제공합니다."
+          >
+            <div className="grid gap-5 lg:grid-cols-2">
+              <article className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--color-ink)]">응시 요건</h2>
+                <ul className="mt-3 space-y-2 text-sm text-[var(--color-slate-700)]">
+                  {detail.qualificationRequirements.map((requirement) => (
+                    <li key={requirement}>• {requirement}</li>
+                  ))}
+                </ul>
+              </article>
+              <article className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--color-ink)]">시험 과목</h2>
+                <ul className="mt-3 space-y-2 text-sm text-[var(--color-slate-700)]">
+                  {detail.examSubjects.map((subject) => (
+                    <li key={subject}>• {subject}</li>
+                  ))}
+                </ul>
+              </article>
+              <article className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--color-ink)]">합격 기준</h2>
+                <p className="mt-3 text-sm leading-6 text-[var(--color-slate-700)]">{detail.passingCriteria}</p>
+              </article>
+              <article className="rounded-[24px] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--color-ink)]">수수료</h2>
+                <ul className="mt-3 space-y-2 text-sm text-[var(--color-slate-700)]">
+                  {detail.fees.map((fee) => (
+                    <li key={fee.label} className="flex items-center justify-between gap-4">
+                      <span>{fee.label}</span>
+                      <span className="font-semibold">{formatCurrency(fee.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </PageSection>
+        </div>
+
+        <PageSection eyebrow="Adjacent" title="유사 자격증" description="상세 화면 이후 이어볼 수 있는 다음 후보를 함께 배치했습니다.">
+          <div className="space-y-4">
+            {similar.map((certification) => (
+              <CertificationCard key={certification.id} certification={certification} compact />
+            ))}
+          </div>
+        </PageSection>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,129 @@
+export type QualificationType =
+  | "national_technical"
+  | "national_professional"
+  | "private"
+  | "accredited_private";
+
+export type DifficultyLevel = "introductory" | "intermediate" | "advanced";
+export type ScheduleStatus =
+  | "scheduled"
+  | "application_open"
+  | "closed"
+  | "completed"
+  | "postponed"
+  | "canceled";
+
+export interface ScheduleSummary {
+  roundLabel: string;
+  applicationStartAt?: string;
+  applicationEndAt?: string;
+  examStartAt?: string;
+  resultAnnounceAt?: string;
+}
+
+export interface CertificationSummary {
+  id: string;
+  name: string;
+  qualificationType: QualificationType;
+  qualificationTypeLabel: string;
+  field?: string;
+  issuer?: string;
+  difficulty?: DifficultyLevel;
+  difficultyLabel?: string;
+  officialApplyUrl?: string;
+  nextSchedule?: ScheduleSummary;
+  isBookmarked?: boolean;
+}
+
+export interface SourceBadge {
+  sourceCode: string;
+  sourceName: string;
+  freshness: "live" | "batch" | "cached";
+}
+
+export interface ExternalLink {
+  type: "official_apply" | "official_detail" | "help" | "institution";
+  url: string;
+}
+
+export interface FeeItem {
+  label: string;
+  amount: number;
+  currency: "KRW";
+}
+
+export interface ScheduleItem {
+  id: string;
+  roundLabel: string;
+  applicationStartAt?: string;
+  applicationEndAt?: string;
+  examStartAt?: string;
+  resultAnnounceAt?: string;
+  status: ScheduleStatus;
+  statusLabel: string;
+}
+
+export interface CertificationDetail extends CertificationSummary {
+  description?: string;
+  examSubjects: string[];
+  qualificationRequirements: string[];
+  passingCriteria?: string;
+  fees: FeeItem[];
+  sourceBadges: SourceBadge[];
+  externalLinks: ExternalLink[];
+  recommendationHints: string[];
+  officialDetailUrl?: string;
+  lastSyncedAt?: string;
+  schedules: ScheduleItem[];
+}
+
+export interface RoadmapStep {
+  order: number;
+  certificationId: string;
+  certificationName: string;
+  whyRecommended: string;
+  estimatedStudyWeeks: number;
+  priority: "core" | "supporting" | "optional";
+  priorityLabel: string;
+}
+
+export interface RoadmapResponse {
+  summary: string;
+  steps: RoadmapStep[];
+  warnings: string[];
+}
+
+export interface SearchFilterState {
+  q: string;
+  qualificationType?: QualificationType;
+  field?: string;
+  difficulty?: DifficultyLevel;
+  sort: "relevance" | "popular" | "latest_schedule" | "alphabetical";
+}
+
+export interface AppShellNavItem {
+  key: "home" | "search" | "recommendation" | "saved" | "my" | "admin";
+  label: string;
+  href: string;
+}
+
+export interface ApiListResponse<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface ApiItemResponse<T> {
+  item: T;
+}
+
+export interface IngestionJob {
+  id: string;
+  sourceCode: string;
+  mode: string;
+  status: string;
+  statusLabel: string;
+  createdAt: string;
+  summary: string;
+}
