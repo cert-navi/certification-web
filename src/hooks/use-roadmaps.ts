@@ -7,21 +7,23 @@ import { useAuthStore } from "@/stores/auth-store";
 
 export function useRoadmaps() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   return useQuery({
     queryKey: queryKeys.roadmaps(),
     queryFn: getRoadmaps,
-    enabled: isAuthenticated
+    enabled: hasHydrated && isAuthenticated
   });
 }
 
 export function useRoadmapDetail(roadmapId: string) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   return useQuery({
     queryKey: queryKeys.roadmapDetail(roadmapId),
     queryFn: () => getRoadmapDetail(roadmapId),
-    enabled: isAuthenticated && Boolean(roadmapId)
+    enabled: hasHydrated && isAuthenticated && Boolean(roadmapId)
   });
 }
 

@@ -7,11 +7,12 @@ import { useAuthStore } from "@/stores/auth-store";
 
 export function useProfile() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   return useQuery({
     queryKey: queryKeys.userProfile(),
     queryFn: getProfile,
-    enabled: isAuthenticated
+    enabled: hasHydrated && isAuthenticated
   });
 }
 

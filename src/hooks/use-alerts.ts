@@ -7,11 +7,12 @@ import { useAuthStore } from "@/stores/auth-store";
 
 export function useAlerts() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
 
   return useQuery({
     queryKey: queryKeys.alerts(),
     queryFn: getAlerts,
-    enabled: isAuthenticated
+    enabled: hasHydrated && isAuthenticated
   });
 }
 

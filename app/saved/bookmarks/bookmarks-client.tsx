@@ -13,9 +13,14 @@ import { useAuthStore } from "@/stores/auth-store";
 
 export function BookmarksClient() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const { data, isError, isLoading, refetch } = useBookmarks();
   const deleteBookmark = useDeleteBookmark();
   const bookmarks = data?.items ?? [];
+
+  if (!hasHydrated) {
+    return <StatePanel tone="loading" title="로그인 상태를 확인하는 중입니다" description="저장한 자격증을 불러오기 전에 세션을 확인하고 있습니다." />;
+  }
 
   if (!isAuthenticated) {
     return (

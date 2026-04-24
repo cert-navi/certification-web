@@ -1,21 +1,135 @@
 "use client";
 
+import { useState } from "react";
 import { CertificationCard } from "@/components/domain/certification-card";
 import { ScheduleTimeline } from "@/components/domain/schedule-timeline";
 import { SourceBadgeGroup } from "@/components/domain/source-badge-group";
 import { PageSection } from "@/components/layout/page-section";
 import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { StatePanel } from "@/components/ui/state-panel";
 import { SurfaceCard } from "@/components/ui/surface-card";
+import { useAlerts, useCreateAlert } from "@/hooks/use-alerts";
+import { useBookmarks, useCreateBookmark, useDeleteBookmark } from "@/hooks/use-bookmarks";
 import { useCertificationDetail } from "@/hooks/use-certification-detail";
 import { useCertifications } from "@/hooks/use-certifications";
 import { formatCurrency } from "@/lib/utils/format";
+import { useAuthStore } from "@/stores/auth-store";
+
+type ActionNotice = {
+  tone: "info" | "success" | "error";
+  title: string;
+  description: string;
+} | null;
 
 export function CertificationDetailClient({ id }: { id: string }) {
   const { data, isError, isLoading, refetch } = useCertificationDetail(id);
   const { data: similarData } = useCertifications({ size: 3 });
+  const { data: bookmarksData } = useBookmarks();
+  const { data: alertsData } = useAlerts();
+  const createBookmark = useCreateBookmark();
+  const deleteBookmark = useDeleteBookmark();
+  const createAlert = useCreateAlert();
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const [actionNotice, setActionNotice] = useState<ActionNotice>(null);
   const detail = data?.item;
   const similar = similarData?.items.filter((certification) => certification.id !== id).slice(0, 2) ?? [];
+  const existingBookmark = bookmarksData?.items.find((bookmark) => bookmark.certificationId === id);
+  const existingApplicationOpenWebAlert = alertsData?.items.find(
+    (alert) => alert.certificationId === id && alert.alertType === "APPLICATION_OPEN" && alert.channel === "WEB"
+  );
+  const isBookmarkPending = createBookmark.isPending || deleteBookmark.isPending;
+  const canUseUserActions = hasHydrated && isAuthenticated;
+
+  const showLoginNotice = () => {
+    setActionNotice({
+      tone: "info",
+      title: "로그인이 필요합니다",
+      description: "상세 정보는 계속 볼 수 있지만, 북마크와 알림은 로그인 후 사용자 계정에 저장됩니다."
+    });
+  };
+
+  const handleBookmarkToggle = () => {
+    if (!canUseUserActions) {
+      showLoginNotice();
+      return;
+    }
+
+    if (existingBookmark) {
+      deleteBookmark.mutate(id, {
+        onSuccess: () =>
+          setActionNotice({
+            tone: "success",
+            title: "저장을 해제했습니다",
+            description: "저장한 자격증 목록에서도 이 항목이 제거됩니다."
+          }),
+        onError: () =>
+          setActionNotice({
+            tone: "error",
+            title: "저장 해제에 실패했습니다",
+            description: "로그인 상태와 백엔드 서버 상태를 확인한 뒤 다시 시도해주세요."
+          })
+      });
+      return;
+    }
+
+    createBookmark.mutate(id, {
+      onSuccess: () =>
+        setActionNotice({
+          tone: "success",
+          title: "북마크에 저장했습니다",
+          description: "저장한 자격증 화면에서 다시 확인할 수 있습니다."
+        }),
+      onError: () =>
+        setActionNotice({
+          tone: "error",
+          title: "북마크 저장에 실패했습니다",
+          description: "로그인 상태와 백엔드 서버 상태를 확인한 뒤 다시 시도해주세요."
+        })
+    });
+  };
+
+  const handleCreateAlert = () => {
+    if (!canUseUserActions) {
+      showLoginNotice();
+      return;
+    }
+
+    if (existingApplicationOpenWebAlert) {
+      setActionNotice({
+        tone: "info",
+        title: "이미 설정된 알림입니다",
+        description: "이 자격증의 접수 시작 웹 알림이 이미 등록되어 있습니다."
+      });
+      return;
+    }
+
+    createAlert.mutate(
+      {
+        certificationId: id,
+        alertType: "APPLICATION_OPEN",
+        channel: "WEB",
+        leadTimeValue: 1,
+        leadTimeUnit: "DAY",
+        enabled: true
+      },
+      {
+        onSuccess: () =>
+          setActionNotice({
+            tone: "success",
+            title: "접수 시작 알림을 설정했습니다",
+            description: "접수 시작 1일 전에 웹 알림을 받을 수 있도록 저장했습니다."
+          }),
+        onError: () =>
+          setActionNotice({
+            tone: "error",
+            title: "알림 설정에 실패했습니다",
+            description: "로그인 상태와 백엔드 서버 상태를 확인한 뒤 다시 시도해주세요."
+          })
+      }
+    );
+  };
 
   if (isLoading) {
     return <StatePanel tone="loading" title="자격증 상세 정보를 불러오는 중입니다" description="공식 출처와 일정 정보를 확인하고 있습니다." />;
@@ -92,6 +206,49 @@ export function CertificationDetailClient({ id }: { id: string }) {
             >
               공식 상세 정보 보기
             </a>
+            <div className="grid gap-3 rounded-[22px] bg-[var(--color-surface)] px-4 py-4">
+              <div>
+                <p className="text-xs font-semibold text-[var(--color-slate-500)]">내 액션</p>
+                <p className="mt-1 text-sm leading-6 text-[var(--color-slate-700)]">
+                  로그인하면 이 자격증을 저장하거나 접수 시작 알림을 바로 설정할 수 있습니다.
+                </p>
+              </div>
+              <div className="grid gap-2">
+                <Button
+                  type="button"
+                  variant={existingBookmark ? "secondary" : "primary"}
+                  disabled={!hasHydrated || isBookmarkPending}
+                  onClick={handleBookmarkToggle}
+                >
+                  {isBookmarkPending ? "처리 중" : existingBookmark ? "저장 해제" : "북마크 저장"}
+                </Button>
+                <Button type="button" variant="soft" disabled={!hasHydrated || createAlert.isPending} onClick={handleCreateAlert}>
+                  {createAlert.isPending ? "알림 설정 중" : "접수 시작 알림 설정"}
+                </Button>
+              </div>
+              {actionNotice ? (
+                <div
+                  className={[
+                    "rounded-2xl px-4 py-3 text-sm leading-6",
+                    actionNotice.tone === "error"
+                      ? "bg-[#fff1ef] text-[#b42318]"
+                      : actionNotice.tone === "success"
+                        ? "bg-[#eefbf3] text-[#087443]"
+                        : "bg-white text-[var(--color-slate-700)] ring-1 ring-[var(--color-line)]"
+                  ].join(" ")}
+                >
+                  <p className="font-semibold">{actionNotice.title}</p>
+                  <p className="mt-1">{actionNotice.description}</p>
+                  {actionNotice.tone === "info" && !isAuthenticated ? (
+                    <div className="mt-3">
+                      <ButtonLink href="/login" variant="primary" size="sm">
+                        로그인하기
+                      </ButtonLink>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
             <div className="rounded-[22px] bg-[var(--color-surface)] px-4 py-4">
               <p className="text-xs font-semibold text-[var(--color-slate-500)]">추천 준비 포인트</p>
               <ul className="mt-3 space-y-2 text-sm text-[var(--color-slate-700)]">

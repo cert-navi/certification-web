@@ -35,6 +35,11 @@ const inputClass =
 
 export function AlertsClient() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  if (!hasHydrated) {
+    return <StatePanel tone="loading" title="로그인 상태를 확인하는 중입니다" description="알림 목록을 불러오기 전에 세션을 확인하고 있습니다." />;
+  }
 
   if (!isAuthenticated) {
     return (
