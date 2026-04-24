@@ -93,6 +93,37 @@ export interface RoadmapResponse {
   warnings: string[];
 }
 
+export interface SavedRoadmapStep {
+  id: string;
+  position: number;
+  title: string;
+  description?: string;
+  expectedPeriod?: string;
+  certificationNames: string[];
+  reasons: string[];
+  warnings: string[];
+}
+
+export interface SavedRoadmap {
+  id: string;
+  userId: string;
+  title: string;
+  summary: string;
+  major?: string;
+  targetJob?: string;
+  experienceLevel?: string;
+  availablePeriod?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  steps: SavedRoadmapStep[];
+}
+
+export interface DeletedRoadmap {
+  roadmapId: string;
+  deleted: boolean;
+}
+
 export interface SearchFilterState {
   q: string;
   qualificationType?: QualificationType;

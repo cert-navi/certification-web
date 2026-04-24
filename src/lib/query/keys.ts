@@ -6,5 +6,7 @@ export const queryKeys = {
   alerts: () => ["alerts"] as const,
   userProfile: () => ["user-profile"] as const,
   authMe: () => ["auth", "me"] as const,
+  roadmaps: () => ["roadmaps"] as const,
+  roadmapDetail: (roadmapId: string) => ["roadmaps", roadmapId] as const,
   roadmap: (request: Record<string, unknown>) => ["roadmap", request] as const
 };

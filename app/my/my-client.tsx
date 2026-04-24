@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { StatePanel } from "@/components/ui/state-panel";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
+import { useRoadmaps } from "@/hooks/use-roadmaps";
+import { formatDateTime } from "@/lib/utils/format";
 import { useAuthStore } from "@/stores/auth-store";
 
 const inputClass =
@@ -15,8 +17,10 @@ const inputClass =
 export function MyClient() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { data, isError, isLoading, refetch } = useProfile();
+  const { data: roadmapsData, isLoading: isRoadmapsLoading, isError: isRoadmapsError } = useRoadmaps();
   const updateProfile = useUpdateProfile();
   const profile = data?.item;
+  const recentRoadmaps = roadmapsData?.items.slice(0, 3) ?? [];
   const [major, setMajor] = useState("");
   const [targetJob, setTargetJob] = useState("");
   const [region, setRegion] = useState("");
@@ -132,8 +136,26 @@ export function MyClient() {
             <p className="mt-2 text-lg font-semibold text-[var(--color-ink)]">{webPushEnabled ? "활성" : "비활성"}</p>
           </SurfaceCard>
           <SurfaceCard className="p-5" variant="soft">
-            <p className="text-sm text-[var(--color-slate-500)]">최근 로드맵</p>
-            <p className="mt-2 text-sm text-[var(--color-slate-700)]">전기기사 → 전기공사기사 → 소방설비기사</p>
+            <p className="text-sm text-[var(--color-slate-500)]">최근 생성한 로드맵</p>
+            {isRoadmapsLoading ? (
+              <p className="mt-2 text-sm text-[var(--color-slate-700)]">로드맵을 불러오는 중입니다.</p>
+            ) : null}
+            {isRoadmapsError ? (
+              <p className="mt-2 text-sm text-[#b42318]">로드맵을 불러오지 못했습니다.</p>
+            ) : null}
+            {!isRoadmapsLoading && !isRoadmapsError && recentRoadmaps.length === 0 ? (
+              <p className="mt-2 text-sm text-[var(--color-slate-700)]">아직 저장한 로드맵이 없습니다.</p>
+            ) : null}
+            {recentRoadmaps.length > 0 ? (
+              <div className="mt-3 space-y-3">
+                {recentRoadmaps.map((roadmap) => (
+                  <div key={roadmap.id} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-[var(--color-line)]">
+                    <p className="text-sm font-semibold text-[var(--color-ink)]">{roadmap.title}</p>
+                    <p className="mt-1 text-xs text-[var(--color-slate-500)]">{formatDateTime(roadmap.createdAt)}</p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </SurfaceCard>
         </div>
       </PageSection>
