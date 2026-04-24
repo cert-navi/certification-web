@@ -1,9 +1,12 @@
+"use client";
+
 import { CertificationSummary } from "@/types/api";
 import { formatDateTime } from "@/lib/utils/format";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useCreateBookmark, useDeleteBookmark } from "@/hooks/use-bookmarks";
 
 export function CertificationCard({
   certification,
@@ -12,6 +15,20 @@ export function CertificationCard({
   certification: CertificationSummary;
   compact?: boolean;
 }) {
+  const createBookmark = useCreateBookmark();
+  const deleteBookmark = useDeleteBookmark();
+  const isMutating = createBookmark.isPending || deleteBookmark.isPending;
+  const bookmarkLabel = certification.isBookmarked ? "저장 해제" : "저장하기";
+
+  const handleBookmarkClick = () => {
+    if (certification.isBookmarked) {
+      deleteBookmark.mutate(certification.id);
+      return;
+    }
+
+    createBookmark.mutate(certification.id);
+  };
+
   return (
     <SurfaceCard className="p-5 md:p-6" variant={compact ? "soft" : "default"}>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -52,6 +69,9 @@ export function CertificationCard({
           >
             공식 링크
           </a>
+          <Button variant={certification.isBookmarked ? "secondary" : "soft"} size={compact ? "sm" : "md"} disabled={isMutating} onClick={handleBookmarkClick}>
+            {bookmarkLabel}
+          </Button>
         </div>
       </div>
     </SurfaceCard>

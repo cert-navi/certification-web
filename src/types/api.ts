@@ -93,6 +93,37 @@ export interface RoadmapResponse {
   warnings: string[];
 }
 
+export interface SavedRoadmapStep {
+  id: string;
+  position: number;
+  title: string;
+  description?: string;
+  expectedPeriod?: string;
+  certificationNames: string[];
+  reasons: string[];
+  warnings: string[];
+}
+
+export interface SavedRoadmap {
+  id: string;
+  userId: string;
+  title: string;
+  summary: string;
+  major?: string;
+  targetJob?: string;
+  experienceLevel?: string;
+  availablePeriod?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  steps: SavedRoadmapStep[];
+}
+
+export interface DeletedRoadmap {
+  roadmapId: string;
+  deleted: boolean;
+}
+
 export interface SearchFilterState {
   q: string;
   qualificationType?: QualificationType;
@@ -116,6 +147,67 @@ export interface ApiListResponse<T> {
 
 export interface ApiItemResponse<T> {
   item: T;
+}
+
+export interface Bookmark {
+  id: string;
+  certificationId: string;
+  certificationName: string;
+  createdAt: string;
+  certification: CertificationSummary;
+}
+
+export interface DeletedBookmark {
+  certificationId: string;
+  deleted: boolean;
+}
+
+export type AlertType = "APPLICATION_OPEN" | "APPLICATION_CLOSE" | "EXAM_DATE" | "RESULT_ANNOUNCEMENT";
+export type AlertChannel = "WEB" | "EMAIL";
+export type LeadTimeUnit = "MINUTE" | "HOUR" | "DAY";
+
+export interface Alert {
+  id: string;
+  certificationId: string;
+  certificationName: string;
+  alertType: AlertType;
+  alertTypeLabel: string;
+  channel: AlertChannel;
+  channelLabel: string;
+  leadTimeValue: number;
+  leadTimeUnit: LeadTimeUnit;
+  leadTimeLabel: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeletedAlert {
+  alertId: string;
+  deleted: boolean;
+}
+
+export interface UserProfile {
+  userId: string;
+  major?: string;
+  targetJob?: string;
+  region?: string;
+  alertEmail?: string;
+  webPushEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email?: string;
+  displayName?: string;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  user: AuthUser;
+  accessToken: string;
 }
 
 export interface IngestionJob {

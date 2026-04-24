@@ -1,8 +1,26 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { useLogout, useMe } from "@/hooks/use-auth";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function AppHeader() {
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const logoutStore = useAuthStore((state) => state.logout);
+  const meQuery = useMe();
+  const logout = useLogout();
+  const displayName = user?.displayName ?? user?.email ?? "사용자";
+
+  useEffect(() => {
+    if (meQuery.isError) {
+      logoutStore();
+    }
+  }, [logoutStore, meQuery.isError]);
+
   return (
     <header className="sticky top-0 z-30 border-b border-white/70 bg-[rgba(248,251,255,0.86)] backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-4 py-4 md:px-6 xl:px-8 2xl:px-10">
@@ -20,9 +38,25 @@ export function AppHeader() {
         <div className="hidden items-center gap-3 lg:flex">
           <Badge variant="official">공식 소스 우선</Badge>
           <Badge variant="neutral">마지막 동기화 표시 유지</Badge>
-          <ButtonLink href="/recommendation" variant="secondary" size="sm">
-            추천 시작
-          </ButtonLink>
+          {isAuthenticated ? (
+            <>
+              <span className="rounded-2xl bg-white px-3 py-2 text-sm font-semibold text-[var(--color-ink)] ring-1 ring-[var(--color-line)]">
+                {displayName}
+              </span>
+              <Button variant="secondary" size="sm" disabled={logout.isPending} onClick={() => logout.mutate()}>
+                로그아웃
+              </Button>
+            </>
+          ) : (
+            <>
+              <ButtonLink href="/login" variant="secondary" size="sm">
+                로그인
+              </ButtonLink>
+              <ButtonLink href="/register" variant="primary" size="sm">
+                회원가입
+              </ButtonLink>
+            </>
+          )}
         </div>
       </div>
     </header>

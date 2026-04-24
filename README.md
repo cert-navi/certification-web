@@ -9,13 +9,14 @@
 - Tailwind CSS
 - TanStack Query
 - Zustand
-- pnpm
+- npm
 
 ## 시작 방법
 
 ```bash
-pnpm install
-pnpm dev
+corepack prepare pnpm@8.15.9 --activate
+corepack pnpm install
+corepack pnpm dev
 ```
 
 기본 개발 서버 주소는 `http://localhost:3000` 입니다.
