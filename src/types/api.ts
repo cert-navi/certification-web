@@ -131,6 +131,31 @@ export interface DeletedBookmark {
   deleted: boolean;
 }
 
+export type AlertType = "APPLICATION_OPEN" | "APPLICATION_CLOSE" | "EXAM_DATE" | "RESULT_ANNOUNCEMENT";
+export type AlertChannel = "WEB" | "EMAIL";
+export type LeadTimeUnit = "MINUTE" | "HOUR" | "DAY";
+
+export interface Alert {
+  id: string;
+  certificationId: string;
+  certificationName: string;
+  alertType: AlertType;
+  alertTypeLabel: string;
+  channel: AlertChannel;
+  channelLabel: string;
+  leadTimeValue: number;
+  leadTimeUnit: LeadTimeUnit;
+  leadTimeLabel: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeletedAlert {
+  alertId: string;
+  deleted: boolean;
+}
+
 export interface IngestionJob {
   id: string;
   sourceCode: string;
