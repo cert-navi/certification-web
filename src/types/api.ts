@@ -156,6 +156,17 @@ export interface DeletedAlert {
   deleted: boolean;
 }
 
+export interface UserProfile {
+  userId: string;
+  major?: string;
+  targetJob?: string;
+  region?: string;
+  alertEmail?: string;
+  webPushEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface IngestionJob {
   id: string;
   sourceCode: string;
