@@ -16,6 +16,7 @@ const inputClass =
 
 export function MyClient() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const { data, isError, isLoading, refetch } = useProfile();
   const { data: roadmapsData, isLoading: isRoadmapsLoading, isError: isRoadmapsError } = useRoadmaps();
   const updateProfile = useUpdateProfile();
@@ -49,6 +50,10 @@ export function MyClient() {
       webPushEnabled
     });
   };
+
+  if (!hasHydrated) {
+    return <StatePanel tone="loading" title="로그인 상태를 확인하는 중입니다" description="내 프로필을 불러오기 전에 세션을 확인하고 있습니다." />;
+  }
 
   if (!isAuthenticated) {
     return (

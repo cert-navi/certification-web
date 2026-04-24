@@ -36,11 +36,12 @@ function createPreviewPayload(): RoadmapPayload {
 
 export function RecommendationClient() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const createRoadmap = useCreateRoadmap();
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const handleSave = () => {
-    if (!isAuthenticated) {
+    if (!hasHydrated || !isAuthenticated) {
       setShowLoginPrompt(true);
       return;
     }
@@ -74,7 +75,7 @@ export function RecommendationClient() {
         </div>
       </SurfaceCard>
 
-      {!isAuthenticated || showLoginPrompt ? (
+      {hasHydrated && (!isAuthenticated || showLoginPrompt) ? (
         <StatePanel
           title="로그인하면 로드맵을 저장할 수 있습니다"
           description="추천 미리보기는 볼 수 있지만, 저장과 마이페이지 조회는 로그인 후 사용할 수 있습니다."
@@ -104,7 +105,7 @@ export function RecommendationClient() {
                   <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--color-ink)]">이 로드맵 저장</h2>
                   <p className="mt-1 text-sm text-[var(--color-slate-600)]">저장하면 마이페이지에서 최근 생성한 로드맵으로 확인할 수 있습니다.</p>
                 </div>
-                <Button type="button" disabled={createRoadmap.isPending} onClick={handleSave}>
+                <Button type="button" disabled={!hasHydrated || createRoadmap.isPending} onClick={handleSave}>
                   {createRoadmap.isPending ? "저장 중" : isAuthenticated ? "저장하기" : "로그인 후 저장"}
                 </Button>
               </div>
