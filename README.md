@@ -112,6 +112,8 @@ FE 배포 환경에는 아래 값이 필요합니다.
 NEXT_PUBLIC_API_BASE_URL=https://your-api-domain.example.com/api/v1
 ```
 
+Vercel staging 배포 절차는 `docs/staging-deploy.md`를 참고합니다.
+
 ## 배포 전 체크리스트
 
 - `package-lock.json` 없이 `pnpm-lock.yaml`만 유지
