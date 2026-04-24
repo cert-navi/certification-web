@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 
 export function useMe() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const setUser = useAuthStore((state) => state.setUser);
   const logoutStore = useAuthStore((state) => state.logout);
 
@@ -17,7 +18,7 @@ export function useMe() {
       setUser(response.item.user);
       return response;
     },
-    enabled: isAuthenticated,
+    enabled: hasHydrated && isAuthenticated,
     retry: false,
     throwOnError: false,
     meta: {
