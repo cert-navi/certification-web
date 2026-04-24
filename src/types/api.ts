@@ -118,6 +118,19 @@ export interface ApiItemResponse<T> {
   item: T;
 }
 
+export interface Bookmark {
+  id: string;
+  certificationId: string;
+  certificationName: string;
+  createdAt: string;
+  certification: CertificationSummary;
+}
+
+export interface DeletedBookmark {
+  certificationId: string;
+  deleted: boolean;
+}
+
 export interface IngestionJob {
   id: string;
   sourceCode: string;
