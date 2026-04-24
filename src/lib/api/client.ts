@@ -1,11 +1,19 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1";
 
-type QueryValue = string | number | boolean | undefined;
+export type QueryValue = string | number | boolean | undefined;
 
-function toQueryString(params: Record<string, QueryValue>) {
+function isQueryValue(value: unknown): value is QueryValue {
+  return ["string", "number", "boolean", "undefined"].includes(typeof value);
+}
+
+function toQueryString(params: object) {
   const searchParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
+    if (!isQueryValue(value)) {
+      return;
+    }
+
     if (value === undefined || value === "") {
       return;
     }
@@ -17,7 +25,7 @@ function toQueryString(params: Record<string, QueryValue>) {
   return queryString ? `?${queryString}` : "";
 }
 
-export async function apiGet<T>(path: string, params?: Record<string, QueryValue>): Promise<T> {
+export async function apiGet<T>(path: string, params?: object): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}${params ? toQueryString(params) : ""}`, {
     headers: {
       "Content-Type": "application/json"

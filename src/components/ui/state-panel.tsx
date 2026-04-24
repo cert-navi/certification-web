@@ -1,4 +1,4 @@
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { cn } from "@/lib/utils/cn";
 
@@ -15,6 +15,7 @@ export function StatePanel({
   tone = "neutral",
   actionHref,
   actionLabel,
+  onAction,
   className,
   children
 }: {
@@ -23,6 +24,7 @@ export function StatePanel({
   tone?: keyof typeof tones;
   actionHref?: string;
   actionLabel?: string;
+  onAction?: () => void;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -43,6 +45,13 @@ export function StatePanel({
           <ButtonLink href={actionHref} variant="primary">
             {actionLabel}
           </ButtonLink>
+        </div>
+      ) : null}
+      {!actionHref && actionLabel && onAction ? (
+        <div className="mt-6">
+          <Button type="button" variant="primary" onClick={onAction}>
+            {actionLabel}
+          </Button>
         </div>
       ) : null}
     </SurfaceCard>
