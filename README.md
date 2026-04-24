@@ -37,6 +37,12 @@ corepack pnpm dev
 
 브라우저에서 `http://localhost:3000`을 엽니다.
 
+포트 3000이 이미 사용 중이면 기존 FE dev 서버를 종료하거나 다른 터미널에서 실행 중인 프로세스를 확인합니다.
+
+```powershell
+netstat -ano | Select-String ':3000'
+```
+
 ## 검증 명령
 
 ```powershell
@@ -64,6 +70,13 @@ corepack pnpm dev
 
 라우트 파일이 존재하고 build가 통과하는데 dev에서만 404가 반복되면 코드 라우팅 문제보다 HMR/dev cache 문제일 가능성이 큽니다.
 
+`pnpm`이 인식되지 않거나 install이 불안정하면 npm을 섞지 말고 Corepack으로 pnpm 버전을 고정합니다.
+
+```powershell
+corepack prepare pnpm@8.15.9 --activate
+corepack pnpm install
+```
+
 ## 테스트 계정
 
 백엔드 seed 후 아래 계정으로 로그인할 수 있습니다.
@@ -90,3 +103,19 @@ corepack pnpm dev
 
 - 실제 API 사용: 검색, 상세, 북마크, 알림, 마이페이지, 로드맵 저장
 - preview fixture 사용: 홈 카드/일정 preview, 관리자 ingestion preview, 추천 mock 결과, 네비게이션 구성
+
+## 배포 준비 환경변수
+
+FE 배포 환경에는 아래 값이 필요합니다.
+
+```env
+NEXT_PUBLIC_API_BASE_URL=https://your-api-domain.example.com/api/v1
+```
+
+## 배포 전 체크리스트
+
+- `package-lock.json` 없이 `pnpm-lock.yaml`만 유지
+- `node_modules`, `.next`, `.env`, `.env.local` 커밋 금지
+- `corepack pnpm typecheck` 통과
+- `corepack pnpm build` 통과
+- 배포 환경의 `NEXT_PUBLIC_API_BASE_URL`이 BE `/api/v1` prefix까지 포함하는지 확인
