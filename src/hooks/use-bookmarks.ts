@@ -3,11 +3,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createBookmark, deleteBookmark, getBookmarks } from "@/lib/api/bookmarks";
 import { queryKeys } from "@/lib/query/keys";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function useBookmarks() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   return useQuery({
     queryKey: queryKeys.bookmarks(),
-    queryFn: getBookmarks
+    queryFn: getBookmarks,
+    enabled: isAuthenticated
   });
 }
 

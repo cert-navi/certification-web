@@ -3,11 +3,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProfile, ProfileUpdatePayload, updateProfile } from "@/lib/api/profile";
 import { queryKeys } from "@/lib/query/keys";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function useProfile() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   return useQuery({
     queryKey: queryKeys.userProfile(),
-    queryFn: getProfile
+    queryFn: getProfile,
+    enabled: isAuthenticated
   });
 }
 

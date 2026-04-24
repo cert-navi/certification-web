@@ -5,5 +5,6 @@ export const queryKeys = {
   bookmarks: () => ["bookmarks"] as const,
   alerts: () => ["alerts"] as const,
   userProfile: () => ["user-profile"] as const,
+  authMe: () => ["auth", "me"] as const,
   roadmap: (request: Record<string, unknown>) => ["roadmap", request] as const
 };

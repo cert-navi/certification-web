@@ -167,6 +167,18 @@ export interface UserProfile {
   updatedAt: string;
 }
 
+export interface AuthUser {
+  id: string;
+  email?: string;
+  displayName?: string;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  user: AuthUser;
+  accessToken: string;
+}
+
 export interface IngestionJob {
   id: string;
   sourceCode: string;

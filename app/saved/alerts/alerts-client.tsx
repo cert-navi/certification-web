@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { AuthRequiredPanel } from "@/components/auth/auth-required-panel";
 import { PageSection } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
 import { StatePanel } from "@/components/ui/state-panel";
@@ -8,6 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { useCertifications } from "@/hooks/use-certifications";
 import { useAlerts, useCreateAlert, useDeleteAlert, useUpdateAlert } from "@/hooks/use-alerts";
+import { useAuthStore } from "@/stores/auth-store";
 import { AlertChannel, AlertType, LeadTimeUnit } from "@/types/api";
 
 const alertTypeOptions: Array<{ value: AlertType; label: string }> = [
@@ -32,6 +34,21 @@ const inputClass =
   "h-11 rounded-2xl border border-[var(--color-line)] bg-white px-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/10";
 
 export function AlertsClient() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  if (!isAuthenticated) {
+    return (
+      <AuthRequiredPanel
+        title="알림 관리는 로그인 후 사용할 수 있습니다"
+        description="접수 시작, 시험일, 결과 발표 알림을 계정 기준으로 저장하려면 로그인해주세요."
+      />
+    );
+  }
+
+  return <AlertsManager />;
+}
+
+function AlertsManager() {
   const { data, isError, isLoading, refetch } = useAlerts();
   const { data: certificationsData } = useCertifications({ size: 50 });
   const createAlert = useCreateAlert();
@@ -62,7 +79,7 @@ export function AlertsClient() {
     <PageSection
       eyebrow="Alerts"
       title="알림 관리"
-      description="개발용 사용자 기준으로 접수, 시험일, 결과 발표 알림을 실제 API와 연결했습니다."
+      description="로그인한 사용자 기준으로 접수, 시험일, 결과 발표 알림을 실제 API와 연결했습니다."
     >
       <SurfaceCard className="mb-5 p-5" variant="soft">
         <form className="grid gap-3 lg:grid-cols-[1.2fr_1fr_0.8fr_0.7fr_0.7fr_auto] lg:items-end" onSubmit={handleCreate}>

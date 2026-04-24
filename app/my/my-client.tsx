@@ -1,16 +1,19 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { AuthRequiredPanel } from "@/components/auth/auth-required-panel";
 import { PageSection } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
 import { StatePanel } from "@/components/ui/state-panel";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import { useProfile, useUpdateProfile } from "@/hooks/use-profile";
+import { useAuthStore } from "@/stores/auth-store";
 
 const inputClass =
   "h-11 rounded-2xl border border-[var(--color-line)] bg-white px-3 text-sm text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent)]/10";
 
 export function MyClient() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { data, isError, isLoading, refetch } = useProfile();
   const updateProfile = useUpdateProfile();
   const profile = data?.item;
@@ -42,6 +45,15 @@ export function MyClient() {
       webPushEnabled
     });
   };
+
+  if (!isAuthenticated) {
+    return (
+      <AuthRequiredPanel
+        title="내 프로필은 로그인 후 사용할 수 있습니다"
+        description="전공, 희망 직무, 지역, 알림 이메일을 계정 기준으로 저장하려면 먼저 로그인해주세요."
+      />
+    );
+  }
 
   if (isLoading) {
     return <StatePanel tone="loading" title="프로필을 불러오는 중입니다" description="추천과 알림 설정에 사용할 정보를 확인하고 있습니다." />;

@@ -3,11 +3,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createAlert, deleteAlert, getAlerts, updateAlert, AlertPayload, AlertUpdatePayload } from "@/lib/api/alerts";
 import { queryKeys } from "@/lib/query/keys";
+import { useAuthStore } from "@/stores/auth-store";
 
 export function useAlerts() {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
   return useQuery({
     queryKey: queryKeys.alerts(),
-    queryFn: getAlerts
+    queryFn: getAlerts,
+    enabled: isAuthenticated
   });
 }
 
